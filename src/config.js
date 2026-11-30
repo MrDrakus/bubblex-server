@@ -18,7 +18,7 @@ module.exports = Object.seal({
 "serverBind": "0.0.0.0",
 "serverTracker": 0,
 "serverGamemode": 0,
-"serverBots": 0,
+"serverBots": 20,
 "serverViewBaseX": 2995,
 "serverViewBaseY": 1685,
 "serverMinScale": 0.12,
