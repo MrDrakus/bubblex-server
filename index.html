@@ -911,19 +911,19 @@
       <div class="mode-lvls-grid" id="modeLvlsGrid">
         <div class="mode-lvl-card active" id="cardLvlFfa">
           <div class="mode-lvl-name">FFA</div>
-          <div class="mode-lvl-val" id="valLvlFfa">LVL (1)</div>
+          <div class="mode-lvl-val" id="valLvlFfa">LVL 1</div>
         </div>
         <div class="mode-lvl-card" id="cardLvlMegasplit">
           <div class="mode-lvl-name">MegaSplit</div>
-          <div class="mode-lvl-val" id="valLvlMegasplit">LVL (1)</div>
+          <div class="mode-lvl-val" id="valLvlMegasplit">LVL 1</div>
         </div>
         <div class="mode-lvl-card" id="cardLvlHardcore">
           <div class="mode-lvl-name">Hardcore</div>
-          <div class="mode-lvl-val" id="valLvlHardcore">LVL (1)</div>
+          <div class="mode-lvl-val" id="valLvlHardcore">LVL 1</div>
         </div>
         <div class="mode-lvl-card" id="cardLvlExperimental">
           <div class="mode-lvl-name">Exp</div>
-          <div class="mode-lvl-val" id="valLvlExperimental">LVL (1)</div>
+          <div class="mode-lvl-val" id="valLvlExperimental">LVL 1</div>
         </div>
       </div>
 
@@ -1568,7 +1568,7 @@
           <span class="rank-player">
             <span>${clanTag}<strong>${p.username}</strong> ${isMe ? '(Ty)' : ''}</span>
           </span>
-          <span class="rank-lvl-badge">LVL (${playerLvl})</span>
+          <span class="rank-lvl-badge">LVL ${playerLvl}</span>
         `;
         list.appendChild(row);
       });
@@ -2245,10 +2245,10 @@
         userColorBox.style.display = "flex";
         modeLvlsGrid.style.display = "grid";
 
-        document.getElementById("valLvlFfa").textContent = `LVL (${currentProfile.level_ffa || 1})`;
-        document.getElementById("valLvlMegasplit").textContent = `LVL (${currentProfile.level_megasplit || 1})`;
-        document.getElementById("valLvlHardcore").textContent = `LVL (${currentProfile.level_hardcore || 1})`;
-        document.getElementById("valLvlExperimental").textContent = `LVL (${currentProfile.level_experimental || 1})`;
+        document.getElementById("valLvlFfa").textContent = `LVL ${currentProfile.level_ffa || 1}`;
+        document.getElementById("valLvlMegasplit").textContent = `LVL ${currentProfile.level_megasplit || 1}`;
+        document.getElementById("valLvlHardcore").textContent = `LVL ${currentProfile.level_hardcore || 1}`;
+        document.getElementById("valLvlExperimental").textContent = `LVL ${currentProfile.level_experimental || 1}`;
 
         updateColorPreviewUI();
         highlightActiveModeCard();
@@ -3230,9 +3230,8 @@
 
       let finalNick = "";
       if (currentProfile && currentProfile.username) {
-        const lvl = currentProfile[`level_${currentModeKey}`] || 1;
         const clanTag = currentClan ? `[${currentClan.tag}] ` : "";
-        finalNick = `${clanTag}${currentProfile.username} (${lvl})`;
+        finalNick = `${clanTag}${currentProfile.username}`;
       } else {
         const inputVal = document.getElementById("nick").value.trim();
         finalNick = inputVal.length > 0 ? inputVal : "Gracz";
@@ -4284,7 +4283,7 @@
     return null;
   }
   function looksLikeTile(element) {
-    // Na ekranie kafelki maja np. "MEGASPLIT LVL (1)".
+    // Na ekranie kafelki maja np. "MEGASPLIT LVL 1".
     // Nie zakladamy, ze maja klase bx-mode-grid lub sa przyciskami.
     const t = norm(element.innerText || element.textContent);
     return t.length < 85 &&
