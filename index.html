@@ -1381,7 +1381,7 @@
         <div class="bx-clan-panel">
           <button type="button" class="bx-clan-close" aria-label="Zamknij" onclick="closeModal('clanModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           <div class="bx-clan-header">
-            <span class="bx-clan-crest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 16v-1a4 4 0 0 1 8 0v1"/><circle cx="12" cy="7" r="3"/><path d="M3 16v-1a3 3 0 0 1 3-3M21 16v-1a3 3 0 0 0-3-3"/></svg></span>
+            <span class="bx-clan-crest" aria-hidden="true">👥</span>
             <h3 id="bxClanHeading">ZARZĄDZANIE KLANEM</h3>
             <p>Stwórz własny klan i wyróżnij się na arenie</p>
             <span class="bx-clan-header-rule" aria-hidden="true"></span>
@@ -1407,7 +1407,7 @@
                 </label>
                 <input type="file" id="clanSkinInput" class="bx-clan-hidden-file" accept="image/*" onchange="bxUpdateClanEmblemPreview(this)" aria-label="Wybierz obraz herbu klanu">
                 <div class="bx-clan-preview" aria-label="Podgląd herbu klanu">
-                  <span id="bxClanEmblemPlaceholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m2 8 4 3 6-7 6 7 4-3-2 12H4L2 8Z"/><path d="M4 20h16"/></svg></span>
+                  <span id="bxClanEmblemPlaceholder" aria-hidden="true">👥</span>
                   <img id="bxClanEmblemPreview" alt="Wybrany herb klanu" style="display:none">
                 </div>
               </div>
@@ -1415,7 +1415,7 @@
           </div>
           <div class="bx-clan-cost"><span class="bx-clan-cost-line"></span><span class="bx-clan-cost-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6M3 11v5c0 1.7 3.1 3 7 3 1.4 0 2.7-.2 3.8-.5M18 10c2 0 3 .6 3 1.5v5c0 1.7-3.1 3-7 3"/></svg><span>Koszt: <strong>500 pkt</strong></span></span><span class="bx-clan-cost-line"></span></div>
           <div class="bx-clan-actions">
-            <button type="button" class="bx-clan-create" id="btnCreateClan" onclick="handleCreateClan()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m2 8 4 3 6-7 6 7 4-3-2 12H4L2 8Z"/><path d="M4 20h16"/></svg><span class="bx-clan-button-label">Załóż klan</span></button>
+            <button type="button" class="bx-clan-create" id="btnCreateClan" onclick="handleCreateClan()"><span class="bx-clan-action-icon" aria-hidden="true">👥</span><span class="bx-clan-button-label">Załóż klan</span></button>
             <button type="button" class="bx-clan-back" onclick="closeModal('clanModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m15 18-6-6 6-6"/></svg><span>Wróć</span></button>
           </div>
         </div>
@@ -4816,6 +4816,212 @@
   }
 })();
 </script>
+
+
+<style id="bubblex-clan-lobby-consistent-style">
+/* Spójny styl: ekran klanu ma to samo obramowanie i paletę co lobby. */
+#clanModal.bx-clan-modal {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 14px !important;
+  margin: 0 !important;
+  z-index: 25 !important;
+  background: #101520 !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+#clanModal .bx-clan-panel {
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 100% !important;
+  padding: 17px 17px 16px !important;
+  margin: 0 !important;
+  background: #171e2b !important;
+  border: 1px solid #29344c !important;
+  border-radius: 13px !important;
+  box-shadow: none !important;
+  scrollbar-color: #3a4b64 transparent;
+}
+#clanModal .bx-clan-panel::before,
+#clanModal .bx-clan-panel::after { display: none !important; }
+#clanModal .bx-clan-header { padding: 0 10px !important; }
+#clanModal .bx-clan-crest {
+  position: relative !important;
+  width: 43px !important;
+  height: 43px !important;
+  margin: 0 0 8px !important;
+  border: 1px solid #324059 !important;
+  border-radius: 11px !important;
+  clip-path: none !important;
+  background: #242f43 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: #e3eaf5 !important;
+  font-size: 23px !important;
+  line-height: 1 !important;
+}
+#clanModal .bx-clan-crest::before { display: none !important; }
+#clanModal h3 {
+  font-size: 18px !important;
+  letter-spacing: .3px !important;
+  color: #27d6ff !important;
+  text-shadow: none !important;
+}
+#clanModal .bx-clan-header p { color: #94a8c0 !important; font-size: 11px !important; }
+#clanModal .bx-clan-header-rule {
+  height: 1px !important;
+  margin: 13px 0 15px !important;
+  background: #29344c !important;
+  box-shadow: none !important;
+  width: 100% !important;
+}
+#clanModal .bx-clan-fields { gap: 12px !important; }
+#clanModal .bx-clan-field-label { color: #dce8f6 !important; font-size: 12px !important; }
+#clanModal .bx-clan-field-label svg { color: #6aacc7 !important; width: 16px !important; height: 16px !important; }
+#clanModal .bx-clan-input {
+  height: 39px !important;
+  background: #111827 !important;
+  border: 1px solid #2b3850 !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+#clanModal .bx-clan-input:focus {
+  border-color: #20c9f3 !important;
+  box-shadow: 0 0 0 2px rgba(0,210,255,.12) !important;
+}
+#clanModal .bx-clan-input::placeholder { font-style: normal !important; }
+#clanModal .bx-clan-upload-panel {
+  padding: 9px !important;
+  gap: 9px !important;
+  background: #111827 !important;
+  border: 1px solid #2b3850 !important;
+  border-radius: 10px !important;
+}
+#clanModal .bx-clan-dropzone {
+  min-height: 71px !important;
+  padding: 9px !important;
+  background: #171e2b !important;
+  border: 1px dashed #46657d !important;
+  border-radius: 9px !important;
+}
+#clanModal .bx-clan-dropzone:hover { border-color: #20c9f3 !important; background: #1c2a3d !important; }
+#clanModal .bx-clan-dropzone > svg { color: #76c9df !important; width: 24px !important; height: 24px !important; }
+#clanModal .bx-clan-upload-copy strong { font-size: 12px !important; }
+#clanModal .bx-clan-preview {
+  width: 67px !important;
+  height: 67px !important;
+  flex: 0 0 67px !important;
+  border: 1px solid #324059 !important;
+  border-radius: 11px !important;
+  background: #242f43 !important;
+  box-shadow: none !important;
+}
+#clanModal #bxClanEmblemPlaceholder { font-size: 27px !important; line-height: 1 !important; }
+#clanModal .bx-clan-preview img { border-radius: 10px !important; }
+#clanModal .bx-clan-cost { margin: 14px 0 12px !important; }
+#clanModal .bx-clan-cost-line { background: #29344c !important; }
+#clanModal .bx-clan-cost-chip {
+  background: #1a283a !important;
+  border: 1px solid #344960 !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  padding: 7px 12px !important;
+}
+#clanModal .bx-clan-cost-chip strong { color: #43d7f6 !important; }
+#clanModal .bx-clan-actions { gap: 8px !important; }
+#clanModal .bx-clan-create {
+  min-height: 43px !important;
+  border: 1px solid #26d7f6 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(110deg, #13cceb 0%, #16bcef 55%, #09aada 100%) !important;
+  color: #081522 !important;
+  box-shadow: 0 4px 13px rgba(4,176,226,.13) !important;
+}
+#clanModal .bx-clan-create:hover:not(:disabled) {
+  filter: brightness(1.055) !important;
+  box-shadow: 0 6px 17px rgba(4,176,226,.2) !important;
+}
+#clanModal .bx-clan-action-icon { font-size: 17px; line-height: 1; }
+#clanModal .bx-clan-back,
+#clanModal .bx-clan-close {
+  border: 1px solid #324059 !important;
+  border-radius: 9px !important;
+  background: #242f43 !important;
+  color: #e3eaf5 !important;
+  box-shadow: none !important;
+}
+#clanModal .bx-clan-back:hover,
+#clanModal .bx-clan-close:hover { background: #30415b !important; border-color: #00bde7 !important; }
+/* GRAJ TERAZ — ładniejszy, ale nadal spójny z kolorystyką lobby. */
+#menuOverlay.bx-menu-2026 #btnPlay {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 11px !important;
+  width: 100% !important;
+  min-height: 51px !important;
+  border: 1px solid #42daef !important;
+  border-radius: 11px !important;
+  background: linear-gradient(115deg, #13cdea, #10b7e7 56%, #0da3d2) !important;
+  color: #061827 !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  letter-spacing: .5px !important;
+  text-shadow: 0 1px rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.27), 0 7px 20px rgba(0,169,221,.19) !important;
+  transition: filter .2s, transform .2s, box-shadow .2s !important;
+}
+#menuOverlay.bx-menu-2026 #btnPlay::before {
+  content: '▶';
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(3,44,66,.23);
+  border-radius: 8px;
+  background: rgba(3,43,69,.11);
+  font-size: 12px;
+  line-height: 1;
+  padding-left: 2px;
+}
+#menuOverlay.bx-menu-2026 #btnPlay:hover:not(:disabled) {
+  filter: brightness(1.075) !important;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.33),0 10px 24px rgba(0,169,221,.25) !important;
+}
+#menuOverlay.bx-menu-2026 #btnPlay:active:not(:disabled) { transform: translateY(0); }
+#menuOverlay.bx-menu-2026 #btnPlay:disabled {
+  background: #414b5c !important;
+  border-color: #4a5363 !important;
+  color: #9da9b7 !important;
+  text-shadow: none;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+#menuOverlay.bx-menu-2026 #btnPlay:disabled::before { display: none; }
+@media (max-width: 520px) {
+  #clanModal.bx-clan-modal { padding: 9px !important; }
+  #clanModal .bx-clan-panel { padding: 13px 12px !important; }
+  #clanModal .bx-clan-fields { gap: 9px !important; }
+  #clanModal .bx-clan-header-rule { margin: 9px 0 10px !important; }
+  #clanModal .bx-clan-crest { width: 35px !important; height: 35px !important; font-size: 19px !important; }
+  #clanModal h3 { font-size: 16px !important; }
+  #clanModal .bx-clan-header p { font-size: 10px !important; }
+}
+</style>
 
 </body>
 </html>
