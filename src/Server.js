@@ -435,6 +435,15 @@ class Server {
                     this.removeNode(cell);
                 }
             }
+            // Merge grouped sibling cells in one server tick rather than
+            // absorbing them one by one (regular Hardcore merge only).
+            const mergeOwners = new Set();
+            for (const node of this.nodesPlayer) {
+                if (node.owner && node.owner.cells.length > 2 &&
+                    !node.owner.rec && !node.owner.mergeOverride)
+                    mergeOwners.add(node.owner);
+            }
+            for (const owner of mergeOwners) this.tryBatchMerge(owner);
             for (const m of eatCollisions) this.resolveCollision(m);
             this.mode.onTick(this);
             this.ticks++;
@@ -454,7 +463,7 @@ class Server {
         var move = cell.getSpeed(d.dist());
         if (!move) return;
         cell.position.add(d.product(move));
-        var time = this.config.playerRecombineTime, base = Math.max(time, cell.radius * 0.2) * 25;
+        var time = this.config.playerRecombineTime, base = Math.max(time, cell.radius * 0.2) * 50;
         if (!time || client.rec || client.mergeOverride) {
             cell._canRemerge = cell.boostDistance < 100;
             return;
@@ -465,6 +474,12 @@ class Server {
         var rate = this.config.playerDecayRate, cap = this.config.playerDecayCap;
         if (!rate || cell.radius <= this.config.playerMinSize)
             return;
+        // Preserve Hardcore decay for small cells. Like FFA, gradually
+        // reduce the loss for large cells: -0% at 1000 mass, -50% at 10000+.
+        if (cell._mass > 1000) {
+            const progress = Math.min(1, (cell._mass - 1000) / 9000);
+            rate *= 1 - progress * 0.5;
+        }
         if (cap && cell._mass > cap)
             rate *= 10;
         var decay = 1 - rate * this.mode.decayMod;
@@ -552,6 +567,9 @@ class Server {
         if (cell.owner && cell.owner == check.owner) {
             if (cell.getAge() < 13 || check.getAge() < 13)
                 return;
+            if (cell.owner.cells.length > 2 && this.config.playerRecombineTime &&
+                !cell.owner.rec && !cell.owner.mergeOverride)
+                return; // These cells are merged together by tryBatchMerge.
         }
         else if (check.radius < cell.radius * 1.15 || !check.canEat(cell))
             return;
@@ -560,6 +578,54 @@ class Server {
         cell.killer = check;
         this.removeNode(cell);
     }
+    // When 3+ sibling cells become merge-ready, combine the entire compact
+    // cluster at once. Dispersed cells must first physically regroup.
+    // Two cells still use the original collision-based merge behavior.
+    tryBatchMerge(owner) {
+        const cells = owner.cells.filter(cell => !cell.isRemoved);
+        if (cells.length <= 2 || !this.config.playerRecombineTime)
+            return;
+        if (!cells.every(cell => cell._canRemerge && cell.getAge() >= 13))
+            return;
+
+        let massRadiusSquared = 0;
+        let centerX = 0, centerY = 0;
+        for (const cell of cells) {
+            const weight = cell._radius2;
+            massRadiusSquared += weight;
+            centerX += cell.position.x * weight;
+            centerY += cell.position.y * weight;
+        }
+        if (massRadiusSquared <= 0) return;
+        centerX /= massRadiusSquared;
+        centerY /= massRadiusSquared;
+        const mergedRadius = Math.sqrt(massRadiusSquared);
+
+        // Prevent merging across the map: every cell must be close to the
+        // eventual combined cell. A small allowance avoids border jitter.
+        for (const cell of cells) {
+            const dx = cell.position.x - centerX;
+            const dy = cell.position.y - centerY;
+            const limit = mergedRadius + Math.min(40, cell.radius * 0.25);
+            if (dx * dx + dy * dy > limit * limit)
+                return;
+        }
+
+        const largest = cells.reduce((best, cell) =>
+            cell._radius2 > best._radius2 ? cell : best, cells[0]);
+        for (const cell of cells) {
+            if (cell === largest) continue;
+            largest.onEat(cell);
+            cell.onEaten(largest);
+            cell.killer = largest;
+            this.removeNode(cell);
+        }
+        // Preserve the mass-weighted position and refresh the spatial index.
+        largest.position.x = centerX;
+        largest.position.y = centerY;
+        this.updateNodeQuad(largest);
+    }
+
     splitPlayerCell(client, parent, angle, mass) {
         var size = Math.sqrt(mass * 100);
         var size1 = Math.sqrt(parent._radius2 - size * size);
