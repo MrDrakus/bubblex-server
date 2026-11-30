@@ -435,6 +435,14 @@ class Server {
                     this.removeNode(cell);
                 }
             }
+            // Batch merge neighboring siblings in one server update.
+            const mergeOwners = new Set();
+            for (const node of this.nodesPlayer) {
+                if (!node.isRemoved && node.owner && node.owner.cells.length > 2 &&
+                    !node.owner.rec && !node.owner.mergeOverride)
+                    mergeOwners.add(node.owner);
+            }
+            for (const owner of mergeOwners) this.tryBatchMerge(owner);
             for (const m of eatCollisions) this.resolveCollision(m);
             this.mode.onTick(this);
             this.ticks++;
@@ -450,21 +458,28 @@ class Server {
     movePlayer(cell, client) {
         if (client.socket.isConnected == false || client.frozen || !client.mouse)
             return;
+        // Fast, size-independent 2-second merge in MegaSplit.
+        const time = this.config.playerRecombineTime;
+        if (!time || client.rec || client.mergeOverride) {
+            cell._canRemerge = cell.boostDistance < 100;
+        } else {
+            cell._canRemerge = cell.getAge() >= Math.max(13, Math.round(time * 50)) &&
+                cell.boostDistance < 100;
+        }
         var d = client.mouse.difference(cell.position);
         var move = cell.getSpeed(d.dist());
         if (!move) return;
         cell.position.add(d.product(move));
-        var time = this.config.playerRecombineTime, base = Math.max(time, cell.radius * 0.2) * 25;
-        if (!time || client.rec || client.mergeOverride) {
-            cell._canRemerge = cell.boostDistance < 100;
-            return;
-        }
-        cell._canRemerge = cell.getAge() >= base;
     }
     updateSizeDecay(cell) {
         var rate = this.config.playerDecayRate, cap = this.config.playerDecayCap;
         if (!rate || cell.radius <= this.config.playerMinSize)
             return;
+        // Keep small-cell decay; gradually cut high-mass loss up to 50%.
+        if (cell._mass > 1000) {
+            const progress = Math.min(1, (cell._mass - 1000) / 9000);
+            rate *= 1 - progress * 0.5;
+        }
         if (cap && cell._mass > cap)
             rate *= 10;
         var decay = 1 - rate * this.mode.decayMod;
@@ -552,6 +567,9 @@ class Server {
         if (cell.owner && cell.owner == check.owner) {
             if (cell.getAge() < 13 || check.getAge() < 13)
                 return;
+            if (this.config.playerRecombineTime && cell.owner.cells.length > 2 &&
+                !cell.owner.rec && !cell.owner.mergeOverride)
+                return; // Group merge handles three or more siblings.
         }
         else if (check.radius < cell.radius * 1.15 || !check.canEat(cell))
             return;
@@ -559,6 +577,68 @@ class Server {
         cell.onEaten(check);
         cell.killer = check;
         this.removeNode(cell);
+    }
+    // Combine overlapping, merge-ready siblings in groups, without teleporting distant cells.
+    tryBatchMerge(owner) {
+        if (!this.config.playerRecombineTime || owner.cells.length < 3) return;
+        const ready = owner.cells.filter(cell =>
+            !cell.isRemoved && cell._canRemerge && cell.getAge() >= 13);
+        if (ready.length < 2) return;
+
+        const seen = new Set();
+        for (const start of ready) {
+            if (seen.has(start)) continue;
+            const group = [start];
+            seen.add(start);
+            for (let i = 0; i < group.length; i++) {
+                const a = group[i];
+                for (const b of ready) {
+                    if (seen.has(b)) continue;
+                    const dx = a.position.x - b.position.x;
+                    const dy = a.position.y - b.position.y;
+                    const reach = Math.max(a.radius, b.radius) +
+                        Math.min(a.radius, b.radius) * 0.25;
+                    if (dx * dx + dy * dy <= reach * reach) {
+                        seen.add(b);
+                        group.push(b);
+                    }
+                }
+            }
+            if (group.length < 2) continue;
+
+            let totalRadiusSq = 0, centerX = 0, centerY = 0;
+            for (const cell of group) {
+                const w = cell._radius2;
+                totalRadiusSq += w;
+                centerX += cell.position.x * w;
+                centerY += cell.position.y * w;
+            }
+            if (totalRadiusSq <= 0) continue;
+            centerX /= totalRadiusSq;
+            centerY /= totalRadiusSq;
+            const combinedRadius = Math.sqrt(totalRadiusSq);
+            if (!group.every(cell => {
+                const dx = cell.position.x - centerX;
+                const dy = cell.position.y - centerY;
+                const limit = combinedRadius + Math.min(40, cell.radius * 0.25);
+                return dx * dx + dy * dy <= limit * limit;
+            })) continue;
+
+            const largest = group.reduce((a, b) =>
+                a._radius2 >= b._radius2 ? a : b);
+            for (const cell of group) {
+                if (cell === largest) continue;
+                cell.onEaten(largest);
+                cell.killer = largest;
+                this.removeNode(cell);
+            }
+            // Exact combined mass, rather than sequential onEat special cases.
+            largest.setSize(combinedRadius);
+            largest.position.x = centerX;
+            largest.position.y = centerY;
+            largest.checkBorder(this.border);
+            this.updateNodeQuad(largest);
+        }
     }
     splitPlayerCell(client, parent, angle, mass) {
         var size = Math.sqrt(mass * 100);
