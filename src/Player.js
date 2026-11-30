@@ -110,6 +110,8 @@ class Player {
             this._score += cell._mass;
         }
         if (scale) scale = Math.pow(Math.min(64 / scale, 1), 0.4);
+        // Slightly wider camera only when playing with a single cell.
+        if (this.cells.length === 1) scale *= 0.9;
         return Math.max(scale, this.server.config.serverMinScale)
     }
     joinGame(name, skin) {
