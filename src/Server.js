@@ -14,6 +14,7 @@ const Player = require('./Player');
 const Client = require('./Client');
 const PlayerCommand = require('./modules/PlayerCommand');
 const BotLoader = require('./ai/BotLoader');
+const BubbleXBotAI = require('./ai/BubbleXBotAI');
 const Gamemode = require('./gamemodes');
 const Packet = require('./packet');
 const UserRoleEnum = require('./enum/UserRoleEnum');
@@ -42,6 +43,7 @@ class Server {
         this.leaderboard = []; // For leaderboard
         this.leaderboardType = -1; // No type
         this.bots = new BotLoader(this);
+        this.bubbleXBotAI = new BubbleXBotAI(this);
 
         // Main loop tick
         this.startTime = Date.now();
@@ -304,7 +306,12 @@ class Server {
                 --i;
             }
         }
-        for (const client of this.clients) client.player.updateTick();
+        for (const client of this.clients) {
+            client.player.updateTick();
+            // Same AI as FFA; decision is applied during the next server tick.
+            if (client.player.isBot && !client.player.isMi && !client.player.isMinion)
+                this.bubbleXBotAI.update(client.player);
+        }
         for (const client of this.clients) client.player.sendUpdate();
         for (let i = 0; i < this.minionTest.length; ++i) {
             const minionTest = this.minionTest[i];
